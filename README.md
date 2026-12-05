@@ -118,7 +118,7 @@ Studs-up bricks alone make every curve a staircase, which is why a bean looked l
 
 `lib/design-workflow.ts` owns the order: lookup (or reuse), one design, local compile, one review. A failed lookup/design stops later calls; a failed review keeps the completed model. Over-budget designs remain flagged drafts without automatic paid retries. Refinement sends current checks, review improvements and actual component counts; unchanged geometry remains a diff.
 
-The Designer choice still selects Terra, Sol or Astra for geometry, with Terra for research and review. Existing pricing and atomic per-key reservations remain enforced. Recorded per-request cost is calculated from provider-reported tokens and actual search calls; budget holds are not reported as confirmed spend.
+The Designer choice selects Sol 6.1 Low (default), Sol 6.1 Medium, Terra, Sol or Astra for geometry; research and review use Sol 6.1 Low (see the October 11 update below). Existing pricing and atomic per-key reservations remain enforced. Recorded per-request cost is calculated from provider-reported tokens and actual search calls; budget holds are not reported as confirmed spend.
 
 ## Deploying to Cloudflare
 
@@ -127,6 +127,8 @@ Bricks runs as a Cloudflare Worker with static assets, using the D1 database in 
 1. `npx wrangler login` once, then `npx wrangler d1 migrations apply brickwork-db --remote` whenever `drizzle/` gains a migration.
 2. `npx wrangler secret put OPENAI_API_KEY` to set or rotate the shared studio key. The $10 budget is tracked per key fingerprint, so every visitor who uses the studio key shares one $10 pool; rotating the key starts a fresh pool. Also set a matching hard limit on the OpenAI project itself as a backstop.
 3. `npm run deploy` type-checks, builds with vinext and deploys with Wrangler. A type error stops the deploy.
+
+A shared link carries the model, its name and description, its size and build settings, and the reference plan without its pinned location. Photos, location hints, every typed word of the brief (the name stands in for the idea), change requests and their summaries, the review and shopping stay on the device (`sanitizeSharedProject` in `lib/share.ts`). Shared links (`/s/:id`) can be taken down. Creating a link returns an owner token once; the creator's browser keeps it, and `DELETE /api/share/:id` with `Authorization: Bearer <token>` removes the link. To remove any link yourself, set `npx wrangler secret put GALLERY_ADMIN_TOKEN` and send that value as the bearer token instead. Previews and shared projects are cached for at most an hour.
 
 ## Verification
 
@@ -178,7 +180,7 @@ Opening the tools does not change pages. The tools panel slides in on the right,
 
 A fixed $10 USD budget applies to Bricks token usage per API key from this version onward. It includes generation, visual reviews, every manual revision and retry. It does not reset on refresh, closing the dialog or disconnecting/reconnecting the same key. It does not include earlier calls, usage outside this Site, taxes or custom account pricing. The key remains in tab memory. D1 stores only a SHA-256 fingerprint, timestamps and monetary ledger entries, never the raw key, prompt or images.
 
-Before a Responses request, count text and image input using OpenAI's input-token endpoint, add the output schema's byte length plus a 4,096-token formatting margin, and atomically reserve the uncached input cost plus the maximum allowed output cost. Prices are GPT-5.6 Terra standard rates checked 2026-09-08: $2/M input, $0.20/M cached input and $12/M output. Inputs above 272K use 2× input and 1.5× output rates. Explicit standard service prevents priority routing costs. Recheck published pricing before changing the model or rates.
+Before a Responses request, count text and image input using OpenAI's input-token endpoint, add the output schema's byte length plus a 4,096-token formatting margin, and atomically reserve the uncached input cost plus the maximum allowed output cost. Each model is priced from its own entry in `PRICED_MODELS` (`lib/ai-budget.ts`); for example, GPT-5.6 Terra standard rates checked 2026-09-08 are $2/M input, $0.20/M cached input and $12/M output. Reservations price all input at the cache-write rate as an upper bound; settlement charges cache reads, cache writes and uncached input separately, and still settles if a provider reports cache writes outside `input_tokens`. Inputs above 272K use 2× input and 1.5× output rates. Explicit standard service prevents priority routing costs. Recheck published pricing before changing the model or rates.
 
 An atomic conditional SQLite insert prevents parallel requests spending the same balance. Completed/incomplete responses with valid usage settle once and release the difference. Uncertain network failures, cancellations or missing usage retain the full reservation permanently; any HTTP error reply from the API, including rate limits and outages, releases it because nothing was generated. There is no automatic reset/refill endpoint. Missing storage, unpriced models, invalid token counts and insufficient funds stop paid calls. The maximum for the next request must fit, so generation may stop with a small balance remaining.
 
