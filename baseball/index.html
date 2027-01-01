@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#07140f" />
+    <meta
+      name="description"
+      content="Night Game is a phone baseball game. Pitch, swing, field, and run the bases under the lights."
+    />
+    <title>Night Game</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="field" aria-label="Baseball field"></canvas>
+
+      <header id="scoreboard" hidden>
+        <div class="club away">
+          <span class="club-name">RIDGE</span>
+          <strong id="score-away">0</strong>
+        </div>
+        <div class="count-block">
+          <div id="inning-label">TOP 1</div>
+          <div class="diamonds" id="base-diamonds" aria-hidden="true">
+            <span data-base="2"></span>
+            <span data-base="3"></span>
+            <span data-base="1"></span>
+          </div>
+          <div class="count-row">
+            <span>B <b id="balls">0</b></span>
+            <span>S <b id="strikes">0</b></span>
+            <span>O <b id="outs">0</b></span>
+          </div>
+        </div>
+        <div class="club home">
+          <span class="club-name">HARBOR</span>
+          <strong id="score-home">0</strong>
+        </div>
+        <button id="pause-btn" type="button" aria-label="Pause">II</button>
+      </header>
+
+      <div id="banner" hidden></div>
+      <p id="pitch-label" hidden></p>
+      <p id="hint" hidden></p>
+
+      <div id="pitch-pad" hidden>
+        <div class="pitch-types" role="group" aria-label="Pitch type">
+          <button type="button" data-pitch="fastball" class="active">Fastball</button>
+          <button type="button" data-pitch="curve">Curve</button>
+          <button type="button" data-pitch="slider">Slider</button>
+          <button type="button" data-pitch="change">Change</button>
+        </div>
+        <p class="pad-help">Drag the target, then tap Throw</p>
+        <button id="throw-btn" type="button">Throw</button>
+      </div>
+
+      <div id="swing-pad" hidden>
+        <p class="pad-help">Tap to swing. Swipe up for lift, down for a grounder.</p>
+        <button id="swing-btn" type="button">Swing</button>
+      </div>
+
+      <div id="field-pad" hidden>
+        <p class="pad-help">Tap a base to throw</p>
+        <div class="throw-row">
+          <button type="button" data-throw="1">1st</button>
+          <button type="button" data-throw="2">2nd</button>
+          <button type="button" data-throw="3">3rd</button>
+          <button type="button" data-throw="4">Home</button>
+        </div>
+      </div>
+
+      <div id="run-pad" hidden>
+        <button id="hold-btn" type="button">Hold</button>
+        <button id="send-btn" type="button">Send</button>
+      </div>
+
+      <section id="menu" class="panel">
+        <p class="eyebrow">Under the lights</p>
+        <h1>Night Game</h1>
+        <p class="lede">Pitch, swing, field, and run. A full baseball game built for your phone.</p>
+        <label class="choice">
+          Innings
+          <select id="innings-select">
+            <option value="3" selected>3 innings</option>
+            <option value="6">6 innings</option>
+            <option value="9">9 innings</option>
+          </select>
+        </label>
+        <button id="play-btn" type="button" class="primary">Play ball</button>
+        <button id="howto-btn" type="button">How to play</button>
+      </section>
+
+      <section id="howto" class="panel" hidden>
+        <h2>How to play</h2>
+        <ol>
+          <li>You are Harbor. Pitch the top half, bat the bottom half.</li>
+          <li>On the mound, pick a pitch, drag the target, and throw.</li>
+          <li>At the plate, swing as the ball arrives. Timing and aim decide the hit.</li>
+          <li>In the field, fielders chase on their own. Tap a base to throw.</li>
+          <li>On the bases, send a runner or hold them.</li>
+        </ol>
+        <button id="howto-close" type="button" class="primary">Got it</button>
+      </section>
+
+      <section id="pause" class="panel" hidden>
+        <h2>Paused</h2>
+        <button id="resume-btn" type="button" class="primary">Resume</button>
+        <button id="quit-btn" type="button">Quit to menu</button>
+      </section>
+
+      <section id="gameover" class="panel" hidden>
+        <p class="eyebrow" id="result-kicker">Final</p>
+        <h2 id="result-title">Harbor wins</h2>
+        <p id="result-line">0 – 0</p>
+        <p id="result-stats"></p>
+        <button id="again-btn" type="button" class="primary">Play again</button>
+        <button id="menu-btn" type="button">Menu</button>
+      </section>
+    </div>
+    <script type="module" src="./src/game.js"></script>
+  </body>
+</html>

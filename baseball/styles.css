@@ -1,0 +1,402 @@
+:root {
+  --ink: #f4efe4;
+  --muted: #c9d4c8;
+  --panel: rgba(7, 18, 14, 0.88);
+  --line: rgba(244, 239, 228, 0.16);
+  --gold: #e2b657;
+  --grass: #1f7a45;
+  --danger: #e36b4a;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #07140f;
+  color: var(--ink);
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+}
+
+#field {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#scoreboard {
+  position: absolute;
+  top: calc(8px + var(--safe-top));
+  left: calc(8px + var(--safe-left));
+  right: calc(8px + var(--safe-right));
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+}
+
+.club {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.club.home {
+  align-items: flex-end;
+}
+
+.club-name {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.club strong {
+  font-size: 28px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-block {
+  text-align: center;
+  min-width: 108px;
+}
+
+#inning-label {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.count-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.diamonds {
+  position: relative;
+  width: 34px;
+  height: 22px;
+  margin: 4px auto;
+}
+
+.diamonds span {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+  background: transparent;
+}
+
+.diamonds span[data-base="2"] {
+  left: 12px;
+  top: 0;
+}
+
+.diamonds span[data-base="3"] {
+  left: 2px;
+  top: 10px;
+}
+
+.diamonds span[data-base="1"] {
+  right: 2px;
+  top: 10px;
+}
+
+.diamonds span.on {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+#pause-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+#banner {
+  position: absolute;
+  left: 50%;
+  top: calc(102px + var(--safe-top));
+  transform: translate(-50%, 0);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(7, 18, 14, 0.82);
+  border: 1px solid var(--line);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+#pitch-label {
+  position: absolute;
+  left: 50%;
+  top: calc(148px + var(--safe-top));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(7, 18, 14, 0.7);
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+#hint {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(118px + var(--safe-bottom));
+  margin: 0;
+  text-align: center;
+  color: var(--ink);
+  text-shadow: 0 1px 8px #000;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+#pitch-pad,
+#swing-pad,
+#field-pad,
+#run-pad {
+  position: absolute;
+  left: calc(12px + var(--safe-left));
+  right: calc(12px + var(--safe-right));
+  bottom: calc(12px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.pitch-types,
+.throw-row,
+#run-pad {
+  display: flex;
+  gap: 8px;
+}
+
+.pitch-types button,
+.throw-row button,
+#run-pad button,
+#throw-btn,
+#swing-btn,
+.panel button,
+.panel select {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(10, 28, 20, 0.9);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.pitch-types button,
+.throw-row button,
+#run-pad button {
+  flex: 1;
+}
+
+.pitch-types button.active {
+  background: var(--gold);
+  color: #1a1408;
+  border-color: var(--gold);
+}
+
+#throw-btn,
+#swing-btn,
+.primary {
+  background: var(--gold) !important;
+  color: #1a1408 !important;
+  border-color: var(--gold) !important;
+  font-weight: 700;
+}
+
+.pad-help {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  text-shadow: 0 1px 6px #000;
+}
+
+.panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100% - 28px));
+  max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
+  overflow: auto;
+  padding: 24px 20px calc(20px + var(--safe-bottom));
+  border-radius: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel h1,
+.panel h2 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.panel h1 {
+  font-size: 48px;
+  line-height: 0.95;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--gold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.lede,
+.panel p,
+.panel li {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.panel ol {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.choice select {
+  padding: 0 12px;
+}
+
+#gameover h2 {
+  font-size: 32px;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .panel {
+    width: min(520px, calc(100% - 28px));
+    padding: 16px 18px;
+    gap: 8px;
+  }
+
+  .panel h1 {
+    font-size: 32px;
+  }
+
+  .panel h2 {
+    font-size: 24px;
+  }
+
+  #scoreboard {
+    padding: 6px 8px;
+  }
+
+  .club strong {
+    font-size: 22px;
+  }
+
+  #pitch-pad,
+  #swing-pad,
+  #field-pad,
+  #run-pad {
+    left: auto;
+    right: calc(10px + var(--safe-right));
+    bottom: calc(10px + var(--safe-bottom));
+    width: min(280px, 42vw);
+  }
+
+  #run-pad {
+    flex-direction: row;
+  }
+
+  .pitch-types,
+  .throw-row {
+    flex-wrap: wrap;
+  }
+
+  .pitch-types button,
+  .throw-row button,
+  #throw-btn,
+  #swing-btn,
+  #run-pad button {
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  #hint {
+    left: 12px;
+    right: auto;
+    width: min(360px, 48vw);
+    bottom: calc(16px + var(--safe-bottom));
+    text-align: left;
+  }
+
+  #banner,
+  #pitch-label {
+    left: calc(12px + var(--safe-left));
+    right: auto;
+    transform: none;
+    top: calc(68px + var(--safe-top));
+  }
+
+  #pitch-label {
+    top: calc(112px + var(--safe-top));
+  }
+}
